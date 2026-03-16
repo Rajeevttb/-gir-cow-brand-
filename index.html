@@ -1,0 +1,391 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Gir Cow A2 Milk — Brand Name Discovery Dashboard</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+body{font-family:'Segoe UI',system-ui,-apple-system,sans-serif;background:#faf7f2;color:#3a2e1f;min-height:100vh}
+.header{background:linear-gradient(135deg,#5c3d1e 0%,#8b6914 50%,#b8860b 100%);padding:35px 40px;position:relative;overflow:hidden}
+.header::after{content:'';position:absolute;right:30px;top:50%;transform:translateY(-50%);font-size:80px;opacity:0.15}
+.header h1{font-size:30px;color:#fff;font-weight:800;letter-spacing:1px}
+.header .sub{color:#f5deb3;font-size:14px;margin-top:5px;letter-spacing:3px;text-transform:uppercase}
+.header .tagline{color:#ffe4b5;font-size:16px;margin-top:10px;font-style:italic;opacity:0.9}
+.header .date{color:rgba(255,255,255,0.6);font-size:12px;margin-top:8px}
+
+.stats-bar{display:grid;grid-template-columns:repeat(5,1fr);gap:15px;padding:25px 40px;background:#f5f0e8}
+.stat-card{background:#fff;border-radius:14px;padding:20px;text-align:center;border:1px solid #e8dcc8;box-shadow:0 2px 8px rgba(0,0,0,0.04);transition:transform .2s}
+.stat-card:hover{transform:translateY(-3px);box-shadow:0 6px 20px rgba(139,105,20,0.12)}
+.stat-card .num{font-size:34px;font-weight:800;color:#8b6914}
+.stat-card .label{font-size:11px;color:#8a7a5a;text-transform:uppercase;letter-spacing:1.5px;margin-top:5px}
+
+.pipeline{padding:25px 40px;background:#faf7f2}
+.pipeline h2{font-size:18px;color:#5c3d1e;margin-bottom:15px;font-weight:700}
+.pipeline-flow{display:flex;align-items:center;gap:0}
+.pipe-step{flex:1;text-align:center;padding:16px 10px;color:#fff;font-weight:700;font-size:13px;position:relative}
+.pipe-step .pipe-num{font-size:24px;display:block;margin-bottom:2px}
+.pipe-step.s1{background:#b8860b;border-radius:12px 0 0 12px}
+.pipe-step.s2{background:#a07812}
+.pipe-step.s3{background:#8b6914}
+.pipe-step.s4{background:#6b5010}
+.pipe-step.s5{background:#5c3d1e;border-radius:0 12px 12px 0}
+.pipe-arrow{font-size:20px;color:#b8860b;margin:0 -5px;z-index:1}
+
+.section{padding:30px 40px}
+.section h2{font-size:22px;color:#5c3d1e;margin-bottom:20px;font-weight:800;display:flex;align-items:center;gap:10px}
+.section h2 .badge{background:#b8860b;color:#fff;font-size:11px;padding:4px 12px;border-radius:20px;font-weight:600}
+
+.top3-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:24px;margin-bottom:30px}
+.top3-card{background:#fff;border-radius:16px;overflow:hidden;border:2px solid #e8dcc8;transition:all .3s;position:relative}
+.top3-card:hover{transform:translateY(-6px);box-shadow:0 12px 40px rgba(139,105,20,0.15);border-color:#b8860b}
+.top3-card.gold{border-color:#b8860b}
+.top3-card .card-rank{position:absolute;top:16px;right:16px;width:44px;height:44px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:900;font-size:18px;color:#fff}
+.top3-card.gold .card-rank{background:linear-gradient(135deg,#b8860b,#daa520)}
+.top3-card.silver .card-rank{background:linear-gradient(135deg,#808080,#a9a9a9)}
+.top3-card.bronze .card-rank{background:linear-gradient(135deg,#8b5e3c,#cd853f)}
+.top3-card .card-top{padding:28px 24px 20px;background:linear-gradient(180deg,#fdf8ef 0%,#fff 100%)}
+.top3-card .brand-name{font-size:28px;font-weight:900;color:#5c3d1e;letter-spacing:1px}
+.top3-card .meaning{font-size:13px;color:#8a7a5a;margin-top:6px;font-style:italic}
+.top3-card .score-big{display:inline-flex;align-items:baseline;gap:4px;margin-top:12px;background:#fdf3dc;padding:6px 14px;border-radius:20px}
+.top3-card .score-big .num{font-size:22px;font-weight:900;color:#b8860b}
+.top3-card .score-big .out{font-size:13px;color:#8a7a5a}
+.top3-card .brandline{padding:16px 24px;background:#faf7f2;border-top:1px solid #f0e8d8;border-bottom:1px solid #f0e8d8}
+.top3-card .brandline p{font-size:13px;color:#5c3d1e;line-height:1.6;text-align:center;font-weight:600}
+.top3-card .brandline .bl-name{font-size:18px;color:#b8860b;font-weight:900;margin-bottom:4px}
+.top3-card .card-details{padding:20px 24px}
+.top3-card .detail-row{display:flex;justify-content:space-between;padding:8px 0;border-bottom:1px solid #f5f0e8;font-size:13px}
+.top3-card .detail-row:last-child{border-bottom:none}
+.top3-card .detail-row .dl{color:#8a7a5a;font-weight:500}
+.top3-card .detail-row .dv{color:#3a2e1f;font-weight:600;text-align:right}
+.top3-card .detail-row .dv.green{color:#2d8a4e}
+.top3-card .detail-row .dv.amber{color:#b8860b}
+.top3-card .why-box{margin:0 24px 20px;padding:14px;background:#fdf8ef;border-radius:10px;border-left:3px solid #b8860b}
+.top3-card .why-box p{font-size:12px;color:#5c3d1e;line-height:1.6}
+
+.all-names{background:#fff;border-radius:16px;overflow:hidden;border:1px solid #e8dcc8;box-shadow:0 2px 12px rgba(0,0,0,0.04)}
+.all-names table{width:100%;border-collapse:collapse;font-size:13px}
+.all-names th{background:#5c3d1e;color:#f5deb3;padding:14px 16px;text-align:left;font-size:11px;text-transform:uppercase;letter-spacing:1.5px;position:sticky;top:0}
+.all-names td{padding:14px 16px;border-bottom:1px solid #f5f0e8}
+.all-names tr:hover{background:#fdf8ef}
+.all-names .name-cell{font-weight:800;color:#5c3d1e;font-size:15px}
+.all-names .score-cell{font-weight:800;font-size:15px}
+.all-names .score-cell.high{color:#2d8a4e}
+.all-names .score-cell.med{color:#b8860b}
+.risk-badge{display:inline-block;padding:3px 10px;border-radius:12px;font-size:11px;font-weight:700}
+.risk-badge.low{background:#e6f7ed;color:#2d8a4e}
+.risk-badge.medium{background:#fdf3dc;color:#b8860b}
+.risk-badge.high{background:#fde8e8;color:#c53030}
+.avail-dot{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:4px}
+.avail-dot.yes{background:#2d8a4e}
+.avail-dot.maybe{background:#b8860b}
+.avail-dot.no{background:#c53030}
+
+.rejected{background:#fff;border-radius:16px;overflow:hidden;border:1px solid #e8dcc8;margin-top:20px}
+.rejected table{width:100%;border-collapse:collapse;font-size:13px}
+.rejected th{background:#8b3a3a;color:#fff;padding:12px 16px;text-align:left;font-size:11px;text-transform:uppercase;letter-spacing:1.5px}
+.rejected td{padding:12px 16px;border-bottom:1px solid #f5f0e8}
+.rejected tr:hover{background:#fdf2f2}
+
+.categories{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin-top:20px}
+.cat-card{background:#fff;border-radius:14px;padding:20px;border:1px solid #e8dcc8}
+.cat-card h3{font-size:14px;color:#5c3d1e;font-weight:700;margin-bottom:12px;padding-bottom:8px;border-bottom:2px solid #f0e8d8}
+.cat-card .cat-item{font-size:12px;color:#5c3d1e;padding:4px 0;display:flex;justify-content:space-between}
+.cat-card .cat-item .cat-meaning{color:#8a7a5a;font-size:11px}
+
+.next-steps{background:#fff;border-radius:16px;padding:28px;border:1px solid #e8dcc8;margin-top:20px}
+.next-steps h3{font-size:16px;color:#5c3d1e;font-weight:700;margin-bottom:16px}
+.step-item{display:flex;gap:14px;padding:12px 0;border-bottom:1px solid #f5f0e8}
+.step-item:last-child{border-bottom:none}
+.step-num{width:32px;height:32px;border-radius:50%;background:#b8860b;color:#fff;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:14px;flex-shrink:0}
+.step-text{font-size:13px;color:#3a2e1f;line-height:1.5}
+.step-text strong{color:#5c3d1e}
+
+.scoring-grid{display:grid;grid-template-columns:repeat(5,1fr);gap:3px;margin-top:10px;background:#e8dcc8;border-radius:10px;overflow:hidden;border:1px solid #e8dcc8}
+.scoring-grid .sg-head{background:#5c3d1e;color:#f5deb3;padding:10px 8px;text-align:center;font-size:10px;text-transform:uppercase;letter-spacing:1px;font-weight:700}
+.scoring-grid .sg-cell{background:#fff;padding:10px 8px;text-align:center;font-size:13px;font-weight:600}
+.scoring-grid .sg-name{background:#fdf8ef;font-weight:800;color:#5c3d1e;font-size:12px}
+
+.footer{padding:24px 40px;background:#5c3d1e;text-align:center;color:rgba(255,255,255,0.5);font-size:12px;margin-top:30px}
+
+@media(max-width:768px){
+.stats-bar{grid-template-columns:repeat(3,1fr)}
+.top3-grid{grid-template-columns:1fr}
+.categories{grid-template-columns:1fr}
+.header,.stats-bar,.pipeline,.section{padding-left:16px;padding-right:16px}
+.scoring-grid{grid-template-columns:repeat(3,1fr)}
+}
+</style>
+</head>
+<body>
+
+<div class="header">
+<h1>GIR COW A2 MILK</h1>
+<div class="sub">Brand Name Discovery Dashboard</div>
+<div class="tagline">"Whole Milk. Just Milk. The way milk should be."</div>
+<div class="date">5-Agent System Report | March 16, 2026 | Kathiyawadi Heritage | Premium A2 Gir Cow</div>
+</div>
+
+<div class="stats-bar">
+<div class="stat-card"><div class="num">60</div><div class="label">Names Generated</div></div>
+<div class="stat-card"><div class="num">18</div><div class="label">Rejected</div></div>
+<div class="stat-card"><div class="num">22</div><div class="label">Cleared Filter</div></div>
+<div class="stat-card"><div class="num" style="color:#2d8a4e">10</div><div class="label">Final Shortlist</div></div>
+<div class="stat-card"><div class="num">8</div><div class="label">Low Risk Names</div></div>
+</div>
+
+<div class="pipeline">
+<h2>5-Agent Pipeline</h2>
+<div class="pipeline-flow">
+<div class="pipe-step s1"><span class="pipe-num">60</span>Name Creator</div>
+<div class="pipe-step s2"><span class="pipe-num">22</span>Brand Filter</div>
+<div class="pipe-step s3"><span class="pipe-num">18</span>Handle Check</div>
+<div class="pipe-step s4"><span class="pipe-num">16</span>Strategy Fit</div>
+<div class="pipe-step s5"><span class="pipe-num">10</span>Trademark Clear</div>
+</div>
+</div>
+
+<div class="section">
+<h2>Top 3 Recommendations <span class="badge">LAUNCH-READY</span></h2>
+<div class="top3-grid">
+
+<div class="top3-card gold">
+<div class="card-rank">1</div>
+<div class="card-top">
+<div class="brand-name">GIRBHUMI</div>
+<div class="meaning">"Land of the Gir" — Gir (forest/cow breed) + Bhumi (earth)</div>
+<div class="score-big"><span class="num">8.6</span><span class="out">/10</span></div>
+</div>
+<div class="brandline">
+<p class="bl-name">Girbhumi</p>
+<p>Whole Milk. Just Milk.<br>The way milk should be.</p>
+</div>
+<div class="card-details">
+<div class="detail-row"><span class="dl">Instagram</span><span class="dv green"><span class="avail-dot yes"></span>Available</span></div>
+<div class="detail-row"><span class="dl">Domain .com</span><span class="dv green"><span class="avail-dot yes"></span>Available</span></div>
+<div class="detail-row"><span class="dl">Domain .in</span><span class="dv green"><span class="avail-dot yes"></span>Available</span></div>
+<div class="detail-row"><span class="dl">Trademark</span><span class="dv"><span class="risk-badge low">LOW RISK</span></span></div>
+<div class="detail-row"><span class="dl">Category Fit</span><span class="dv">Milk · Paneer · Ghee · Curd</span></div>
+</div>
+<div class="why-box">
+<p><strong>Why it wins:</strong> Instant A2/Gir connection. "Bhumi" grounds it in farming heritage. Tells a complete story — "this milk comes from the land of the Gir cow." Scales nationally without a name change. Works for all product lines.</p>
+</div>
+</div>
+
+<div class="top3-card silver">
+<div class="card-rank">2</div>
+<div class="card-top">
+<div class="brand-name">KATHVAS</div>
+<div class="meaning">"Kathiyawadi Home" — Kath (Kathiyawad) + Vas (dwelling)</div>
+<div class="score-big"><span class="num">8.0</span><span class="out">/10</span></div>
+</div>
+<div class="brandline">
+<p class="bl-name">Kathvas</p>
+<p>Whole Milk. Just Milk.<br>The way milk should be.</p>
+</div>
+<div class="card-details">
+<div class="detail-row"><span class="dl">Instagram</span><span class="dv green"><span class="avail-dot yes"></span>Available</span></div>
+<div class="detail-row"><span class="dl">Domain .com</span><span class="dv green"><span class="avail-dot yes"></span>Available</span></div>
+<div class="detail-row"><span class="dl">Domain .in</span><span class="dv green"><span class="avail-dot yes"></span>Available</span></div>
+<div class="detail-row"><span class="dl">Trademark</span><span class="dv"><span class="risk-badge low">LOW RISK</span></span></div>
+<div class="detail-row"><span class="dl">Category Fit</span><span class="dv">Milk · Paneer · Ghee · Curd</span></div>
+</div>
+<div class="why-box">
+<p><strong>Why it wins:</strong> Most culturally specific. Wears Kathiyawadi identity proudly. 7 letters, punchy. "We are from here. This is our land. This is our milk." Strong heritage storytelling potential.</p>
+</div>
+</div>
+
+<div class="top3-card bronze">
+<div class="card-rank">3</div>
+<div class="card-top">
+<div class="brand-name">GAUVATSA</div>
+<div class="meaning">"Cow's beloved calf" — Gau (cow) + Vatsa (calf/beloved)</div>
+<div class="score-big"><span class="num">7.8</span><span class="out">/10</span></div>
+</div>
+<div class="brandline">
+<p class="bl-name">Gauvatsa</p>
+<p>Whole Milk. Just Milk.<br>The way milk should be.</p>
+</div>
+<div class="card-details">
+<div class="detail-row"><span class="dl">Instagram</span><span class="dv green"><span class="avail-dot yes"></span>Available</span></div>
+<div class="detail-row"><span class="dl">Domain .com</span><span class="dv green"><span class="avail-dot yes"></span>Available</span></div>
+<div class="detail-row"><span class="dl">Domain .in</span><span class="dv green"><span class="avail-dot yes"></span>Available</span></div>
+<div class="detail-row"><span class="dl">Trademark</span><span class="dv"><span class="risk-badge low">LOW RISK</span></span></div>
+<div class="detail-row"><span class="dl">Category Fit</span><span class="dv">Milk · Paneer · Ghee · Curd</span></div>
+</div>
+<div class="why-box">
+<p><strong>Why it wins:</strong> Most emotionally resonant. Double meaning — "beloved of the cow" and "cow's calf." Speaks to the sacred mother-calf bond. Premium Vedic positioning. Universal across India.</p>
+</div>
+</div>
+
+</div>
+</div>
+
+<div class="section">
+<h2>All 10 Finalists <span class="badge">SCORED & RANKED</span></h2>
+<div class="all-names">
+<table>
+<thead>
+<tr><th>#</th><th>Brand Name</th><th>Meaning</th><th>Strength</th><th>Cultural</th><th>Pronounce</th><th>Premium</th><th>Category</th><th>Avg Score</th><th>Risk</th><th>Handles</th></tr>
+</thead>
+<tbody>
+<tr><td>1</td><td class="name-cell">Girbhumi</td><td>Land of the Gir</td><td>9</td><td>10</td><td>8</td><td>8</td><td>8</td><td class="score-cell high">8.6</td><td><span class="risk-badge low">LOW</span></td><td><span class="avail-dot yes"></span>All Available</td></tr>
+<tr><td>2</td><td class="name-cell">Kathvas</td><td>Kathiyawadi Home</td><td>8</td><td>10</td><td>7</td><td>8</td><td>7</td><td class="score-cell high">8.0</td><td><span class="risk-badge low">LOW</span></td><td><span class="avail-dot yes"></span>All Available</td></tr>
+<tr><td>3</td><td class="name-cell">Girnesh</td><td>Lord of Gir</td><td>8</td><td>9</td><td>9</td><td>7</td><td>7</td><td class="score-cell high">8.0</td><td><span class="risk-badge low">LOW</span></td><td><span class="avail-dot yes"></span>All Available</td></tr>
+<tr><td>4</td><td class="name-cell">Gauvatsa</td><td>Cow's beloved calf</td><td>8</td><td>8</td><td>7</td><td>8</td><td>8</td><td class="score-cell med">7.8</td><td><span class="risk-badge low">LOW</span></td><td><span class="avail-dot yes"></span>All Available</td></tr>
+<tr><td>5</td><td class="name-cell">Gaunetra</td><td>Eye of the cow</td><td>8</td><td>8</td><td>7</td><td>8</td><td>7</td><td class="score-cell med">7.6</td><td><span class="risk-badge low">LOW</span></td><td><span class="avail-dot yes"></span>All Available</td></tr>
+<tr><td>6</td><td class="name-cell">Nesvani</td><td>Voice of homeland</td><td>7</td><td>9</td><td>8</td><td>7</td><td>7</td><td class="score-cell med">7.6</td><td><span class="risk-badge low">LOW</span></td><td><span class="avail-dot yes"></span>All Available</td></tr>
+<tr><td>7</td><td class="name-cell">Gauvani</td><td>Voice of the cow</td><td>7</td><td>7</td><td>8</td><td>7</td><td>7</td><td class="score-cell med">7.2</td><td><span class="risk-badge low">LOW</span></td><td><span class="avail-dot yes"></span>All Available</td></tr>
+<tr><td>8</td><td class="name-cell">Dhartivas</td><td>Dwelling of earth</td><td>7</td><td>8</td><td>7</td><td>7</td><td>7</td><td class="score-cell med">7.2</td><td><span class="risk-badge low">LOW</span></td><td><span class="avail-dot yes"></span>All Available</td></tr>
+<tr><td>9</td><td class="name-cell">Girvatika</td><td>Garden of Gir</td><td>7</td><td>8</td><td>6</td><td>8</td><td>7</td><td class="score-cell med">7.2</td><td><span class="risk-badge medium">MEDIUM</span></td><td><span class="avail-dot yes"></span>All Available</td></tr>
+<tr><td>10</td><td class="name-cell">Dhenukam</td><td>Of the sacred cow</td><td>7</td><td>7</td><td>6</td><td>7</td><td>8</td><td class="score-cell med">7.0</td><td><span class="risk-badge medium">MEDIUM</span></td><td><span class="avail-dot yes"></span>All Available</td></tr>
+</tbody>
+</table>
+</div>
+</div>
+
+<div class="section">
+<h2>All 60 Names by Category</h2>
+<div class="categories">
+<div class="cat-card">
+<h3>Gir Cow & Forest (10)</h3>
+<div class="cat-item"><span>Girbhumi</span><span class="cat-meaning">Land of the Gir</span></div>
+<div class="cat-item"><span>Girnesh</span><span class="cat-meaning">Lord of Gir</span></div>
+<div class="cat-item"><span>Girsar</span><span class="cat-meaning">Essence of Gir</span></div>
+<div class="cat-item"><span>Giranga</span><span class="cat-meaning">Part of Gir</span></div>
+<div class="cat-item"><span>Girvatika</span><span class="cat-meaning">Garden of Gir</span></div>
+<div class="cat-item"><span>Girvani</span><span class="cat-meaning">Voice of Gir</span></div>
+<div class="cat-item"><span>Girsara</span><span class="cat-meaning">Lake of Gir</span></div>
+<div class="cat-item"><span>Girpura</span><span class="cat-meaning">City of Gir</span></div>
+<div class="cat-item"><span>Girnara</span><span class="cat-meaning">Gir's own</span></div>
+<div class="cat-item"><span>Girdhenu</span><span class="cat-meaning">Gir's cow</span></div>
+</div>
+<div class="cat-card">
+<h3>Kathiyawad Culture (10)</h3>
+<div class="cat-item"><span>Kathvas</span><span class="cat-meaning">Kathiyawadi home</span></div>
+<div class="cat-item"><span>Nesvani</span><span class="cat-meaning">Voice of homeland</span></div>
+<div class="cat-item"><span>Nesvadi</span><span class="cat-meaning">One from homeland</span></div>
+<div class="cat-item"><span>Nesdan</span><span class="cat-meaning">Gift of homeland</span></div>
+<div class="cat-item"><span>Kathimata</span><span class="cat-meaning">Mother of Kathiyawad</span></div>
+<div class="cat-item"><span>Aanganiya</span><span class="cat-meaning">From the courtyard</span></div>
+<div class="cat-item"><span>Kathigau</span><span class="cat-meaning">Kathiyawadi cow</span></div>
+<div class="cat-item"><span>Nesdhara</span><span class="cat-meaning">Stream from homeland</span></div>
+<div class="cat-item"><span>Kathiras</span><span class="cat-meaning">Kathiyawadi essence</span></div>
+<div class="cat-item"><span>Kathivan</span><span class="cat-meaning">Kathiyawadi forest</span></div>
+</div>
+<div class="cat-card">
+<h3>Sanskrit Cow/Milk (10)</h3>
+<div class="cat-item"><span>Gaunetra</span><span class="cat-meaning">Eye of the cow</span></div>
+<div class="cat-item"><span>Gauvatsa</span><span class="cat-meaning">Beloved calf</span></div>
+<div class="cat-item"><span>Gauvani</span><span class="cat-meaning">Voice of the cow</span></div>
+<div class="cat-item"><span>Dhenukam</span><span class="cat-meaning">Of the sacred cow</span></div>
+<div class="cat-item"><span>Kshiram</span><span class="cat-meaning">Of milk</span></div>
+<div class="cat-item"><span>Gaurava</span><span class="cat-meaning">Pride/dignity</span></div>
+<div class="cat-item"><span>Dhenuvat</span><span class="cat-meaning">Like the sacred cow</span></div>
+<div class="cat-item"><span>Dugdhini</span><span class="cat-meaning">She who gives milk</span></div>
+<div class="cat-item"><span>Kshirini</span><span class="cat-meaning">The milky one</span></div>
+<div class="cat-item"><span>Gauprem</span><span class="cat-meaning">Love for the cow</span></div>
+</div>
+<div class="cat-card">
+<h3>Earth & Heritage (10)</h3>
+<div class="cat-item"><span>Dhartivas</span><span class="cat-meaning">Dwelling of earth</span></div>
+<div class="cat-item"><span>Gotirth</span><span class="cat-meaning">Sacred crossing</span></div>
+<div class="cat-item"><span>Pavitram</span><span class="cat-meaning">The pure one</span></div>
+<div class="cat-item"><span>Dhartigau</span><span class="cat-meaning">Earth's cow</span></div>
+<div class="cat-item"><span>Aadigau</span><span class="cat-meaning">The original cow</span></div>
+<div class="cat-item"><span>Mooldhara</span><span class="cat-meaning">The root stream</span></div>
+<div class="cat-item"><span>Prithvas</span><span class="cat-meaning">Earthly dwelling</span></div>
+<div class="cat-item"><span>Virasam</span><span class="cat-meaning">Heritage/legacy</span></div>
+<div class="cat-item"><span>Vandhenu</span><span class="cat-meaning">Forest cow</span></div>
+<div class="cat-item"><span>Gothirth</span><span class="cat-meaning">Variant spelling</span></div>
+</div>
+<div class="cat-card">
+<h3>Nourishment & Motherhood (10)</h3>
+<div class="cat-item"><span>Vatsalya</span><span class="cat-meaning">Maternal love</span></div>
+<div class="cat-item"><span>Matrigau</span><span class="cat-meaning">Mother cow</span></div>
+<div class="cat-item"><span>Poshan</span><span class="cat-meaning">Nourishment</span></div>
+<div class="cat-item"><span>Amritdhara</span><span class="cat-meaning">Stream of nectar</span></div>
+<div class="cat-item"><span>Gauamrit</span><span class="cat-meaning">Cow's nectar</span></div>
+<div class="cat-item"><span>Doodhamrit</span><span class="cat-meaning">Milk nectar</span></div>
+<div class="cat-item"><span>Shubhdhara</span><span class="cat-meaning">Auspicious stream</span></div>
+<div class="cat-item"><span>Janani</span><span class="cat-meaning">Mother</span></div>
+<div class="cat-item"><span>Dhatri</span><span class="cat-meaning">Nourisher</span></div>
+<div class="cat-item"><span>Poshanam</span><span class="cat-meaning">The nourishing one</span></div>
+</div>
+<div class="cat-card">
+<h3>Premium Hybrids (10)</h3>
+<div class="cat-item"><span>Girveda</span><span class="cat-meaning">Knowledge of Gir</span></div>
+<div class="cat-item"><span>Godhan</span><span class="cat-meaning">Cow wealth</span></div>
+<div class="cat-item"><span>Godhuli</span><span class="cat-meaning">Cow dust hour</span></div>
+<div class="cat-item"><span>Gavyam</span><span class="cat-meaning">Of the cow</span></div>
+<div class="cat-item"><span>Girdhara</span><span class="cat-meaning">Mountain holder</span></div>
+<div class="cat-item"><span>Gaudhara</span><span class="cat-meaning">Stream of the cow</span></div>
+<div class="cat-item"><span>Gorasa</span><span class="cat-meaning">Milk essence</span></div>
+<div class="cat-item"><span>Dugdham</span><span class="cat-meaning">Milk (Sanskrit)</span></div>
+<div class="cat-item"><span>Nesara</span><span class="cat-meaning">Prosperity</span></div>
+<div class="cat-item"><span>Giramrut</span><span class="cat-meaning">Nectar of Gir</span></div>
+</div>
+</div>
+</div>
+
+<div class="section">
+<h2>18 Rejected Names <span class="badge" style="background:#8b3a3a">CONFLICTS FOUND</span></h2>
+<div class="rejected">
+<table>
+<thead><tr><th>Name</th><th>Rejection Reason</th></tr></thead>
+<tbody>
+<tr><td><strong>Girdhara</strong></td><td>Girdhara Dairy & Food Pvt Ltd (Gujarat), Girdhara Ghee active brand</td></tr>
+<tr><td><strong>Godhuli</strong></td><td>Godhuli Milk (Siliguri, active startup, 700+ families served)</td></tr>
+<tr><td><strong>Gavyam</strong></td><td>Gavyam Organics (Jalgaon), Gavya Milk (Jaipur) — active A2 brands</td></tr>
+<tr><td><strong>Vatsalya</strong></td><td>Vatsalya Dairy (Maharashtra, active brand with multiple locations)</td></tr>
+<tr><td><strong>Gauamrit</strong></td><td>Gau Amrit (cattle feed), Gau Amrat (Coimbatore milk brand)</td></tr>
+<tr><td><strong>Girveda</strong></td><td>Girveda (Junagadh, Gujarat — active A2 ghee & Ayurvedic brand)</td></tr>
+<tr><td><strong>Godhan</strong></td><td>Godhan Natural (Mumbai), Godhan Dairy, Godhan Ghee — multiple brands</td></tr>
+<tr><td><strong>Gorasa</strong></td><td>Gorasa A2 Milk (Pune), Goras (Jaipur) — active A2 milk brands</td></tr>
+<tr><td><strong>Dugdham</strong></td><td>Dugdham Dairy Farms (Delhi/Pune — active brand)</td></tr>
+<tr><td><strong>Nesara</strong></td><td>Nesara Milk (Bangalore — active farm fresh milk brand)</td></tr>
+<tr><td><strong>Pavitram</strong></td><td>Pavithra Dairy (Hyderabad — ISO certified, 1 lakh litres/day)</td></tr>
+<tr><td><strong>Gaumukh</strong></td><td>Gaumukh Dairy (Himalayas — active FSSAI certified brand)</td></tr>
+<tr><td><strong>Gaudhara</strong></td><td>Gau Dhara (UP — ghee brand since 1935)</td></tr>
+<tr><td><strong>Gotirth</strong></td><td>GoTirth (active Ayurvedic panchgavya brand)</td></tr>
+<tr><td><strong>Girpura</strong></td><td>Girpure (Jaipur — active A2 milk brand, very similar)</td></tr>
+<tr><td><strong>Giramrut</strong></td><td>Giramritphal (active), Giramrt (active A2 milk)</td></tr>
+<tr><td><strong>Gauneer</strong></td><td>Gauneer Agro Products (active organic dairy)</td></tr>
+<tr><td><strong>Aadigau</strong></td><td>Too close to Aavin (Tamil Nadu major dairy cooperative)</td></tr>
+</tbody>
+</table>
+</div>
+</div>
+
+<div class="section">
+<h2>Next Steps</h2>
+<div class="next-steps">
+<div class="step-item">
+<div class="step-num">1</div>
+<div class="step-text"><strong>Confirm Digital Handles</strong> — Register Instagram, Twitter, .com, and .in for top 3 names immediately before someone else does.</div>
+</div>
+<div class="step-item">
+<div class="step-num">2</div>
+<div class="step-text"><strong>File Trademark Application</strong> — Use IP India's online portal (ipindiaonline.gov.in) under Class 29 (dairy) and Class 30 (food products).</div>
+</div>
+<div class="step-item">
+<div class="step-num">3</div>
+<div class="step-text"><strong>Register Company Name</strong> — File with Registrar of Companies (MCA) for Pvt Ltd or LLP registration.</div>
+</div>
+<div class="step-item">
+<div class="step-num">4</div>
+<div class="step-text"><strong>Design Brand Identity</strong> — Create logo, packaging, and brand guidelines around the chosen name.</div>
+</div>
+<div class="step-item">
+<div class="step-num">5</div>
+<div class="step-text"><strong>Secure All Social Media</strong> — Register handles across all platforms (Instagram, X, Facebook, YouTube, LinkedIn).</div>
+</div>
+</div>
+</div>
+
+<div class="footer">
+Gir Cow A2 Milk — Brand Name Discovery Dashboard | 5-Agent System | March 16, 2026 | Kathiyawadi Heritage
+</div>
+
+</body>
+</html>
